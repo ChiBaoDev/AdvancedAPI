@@ -133,3 +133,4 @@ C:\Users\Bao\OneDrive\Máy tính\VietProDev_NET_ROADMAP\AdvancedAPI\BasicAPI\obj
 C:\Users\Bao\OneDrive\Máy tính\VietProDev_NET_ROADMAP\AdvancedAPI\BasicAPI\obj\Debug\net9.0\BasicAPI.pdb
 C:\Users\Bao\OneDrive\Máy tính\VietProDev_NET_ROADMAP\AdvancedAPI\BasicAPI\obj\Debug\net9.0\BasicAPI.genruntimeconfig.cache
 C:\Users\Bao\OneDrive\Máy tính\VietProDev_NET_ROADMAP\AdvancedAPI\BasicAPI\obj\Debug\net9.0\ref\BasicAPI.dll
+C:\Users\Bao\OneDrive\Máy tính\VietProDev_NET_ROADMAP\AdvancedAPI\BasicAPI\bin\Debug\net9.0\postman\Advanced API.postman_collection.json

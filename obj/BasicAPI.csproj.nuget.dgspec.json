@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "c:\\Users\\Bao\\OneDrive\\Máy tính\\VietProDev_NET_ROADMAP\\AdvancedAPI\\BasicAPI\\BasicAPI.csproj": {}
+    "C:\\Users\\Bao\\OneDrive\\Máy tính\\VietProDev_NET_ROADMAP\\AdvancedAPI\\BasicAPI\\BasicAPI.csproj": {}
   },
   "projects": {
-    "c:\\Users\\Bao\\OneDrive\\Máy tính\\VietProDev_NET_ROADMAP\\AdvancedAPI\\BasicAPI\\BasicAPI.csproj": {
+    "C:\\Users\\Bao\\OneDrive\\Máy tính\\VietProDev_NET_ROADMAP\\AdvancedAPI\\BasicAPI\\BasicAPI.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "c:\\Users\\Bao\\OneDrive\\Máy tính\\VietProDev_NET_ROADMAP\\AdvancedAPI\\BasicAPI\\BasicAPI.csproj",
+        "projectUniqueName": "C:\\Users\\Bao\\OneDrive\\Máy tính\\VietProDev_NET_ROADMAP\\AdvancedAPI\\BasicAPI\\BasicAPI.csproj",
         "projectName": "BasicAPI",
-        "projectPath": "c:\\Users\\Bao\\OneDrive\\Máy tính\\VietProDev_NET_ROADMAP\\AdvancedAPI\\BasicAPI\\BasicAPI.csproj",
+        "projectPath": "C:\\Users\\Bao\\OneDrive\\Máy tính\\VietProDev_NET_ROADMAP\\AdvancedAPI\\BasicAPI\\BasicAPI.csproj",
         "packagesPath": "C:\\Users\\Bao\\.nuget\\packages\\",
-        "outputPath": "c:\\Users\\Bao\\OneDrive\\Máy tính\\VietProDev_NET_ROADMAP\\AdvancedAPI\\BasicAPI\\obj\\",
+        "outputPath": "C:\\Users\\Bao\\OneDrive\\Máy tính\\VietProDev_NET_ROADMAP\\AdvancedAPI\\BasicAPI\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "C:\\Program Files\\DevExpress 22.2\\Components\\Offline Packages",
@@ -48,7 +48,7 @@
           "auditLevel": "low",
           "auditMode": "direct"
         },
-        "SdkAnalysisLevel": "10.0.200"
+        "SdkAnalysisLevel": "9.0.300"
       },
       "frameworks": {
         "net9.0": {
@@ -102,7 +102,7 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.201/PortableRuntimeIdentifierGraph.json"
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.312/PortableRuntimeIdentifierGraph.json"
         }
       }
     }
