@@ -2,13 +2,22 @@
 
 BasicAPI là project ASP.NET Core Web API dùng để quản lý sản phẩm và danh mục sản phẩm.
 
-## Mục tiêu
+## AdvancedAPI - Day 02
 
-- Tạo Web API bằng ASP.NET Core
-- Hiểu Controller, Service, Repository, DTO
-- Làm việc với Entity Framework Core và PostgreSQL
-- Test API bằng Swagger và Postman
-- Quản lý Product và Category
+Bài thực hành ngày 2 tập trung vào API list Product với search, filter, pagination và sort.
+
+## Mục tiêu Day 02
+
+- Tạo endpoint `GET /api/products?search=&categoryId=&page=&pageSize=&sortBy=&sortOrder=`.
+- Tạo `ProductQueryDto` để nhận query string.
+- Trả dữ liệu phân trang gồm `items`, `totalItems`, `totalPages`, `page`, `pageSize`.
+- Hỗ trợ search theo tên sản phẩm.
+- Hỗ trợ filter theo `categoryId`.
+- Hỗ trợ pagination với `page` và `pageSize`.
+- Hỗ trợ sort theo `name` hoặc `price`, với `sortOrder=asc|desc`.
+- Mini challenge: giới hạn `pageSize` tối đa `100`.
+- Chuẩn bị Postman có ít nhất 8 case test list Product.
+- Commit cuối ngày: `AdvancedAPI-Day02`.
 
 ## Công nghệ sử dụng
 
@@ -173,30 +182,71 @@ Trường hợp category bị trùng tên hoặc dữ liệu không hợp lệ.
 
 ## API Products
 
-### GET `/api/products`
+### GET `/api/products?search=&categoryId=&page=&pageSize=&sortBy=&sortOrder=`
 
-Lấy danh sách tất cả product, bao gồm thông tin category.
+Lấy danh sách product có hỗ trợ search, filter, pagination và sort.
+
+#### Query Parameters
+
+| Tên | Kiểu | Bắt buộc | Giá trị mặc định | Mô tả |
+| --- | --- | --- | --- | --- |
+| `search` | string | Không | null | Tìm kiếm theo tên product. |
+| `categoryId` | int | Không | null | Lọc product theo category. |
+| `page` | int | Không | `1` | Trang cần lấy. Nếu nhỏ hơn `1` sẽ được đưa về `1`. |
+| `pageSize` | int | Không | `10` | Số item mỗi trang. Nếu nhỏ hơn `1` sẽ được đưa về `1`, nếu lớn hơn `100` sẽ được giới hạn về `100`. |
+| `sortBy` | string | Không | `id` | Field dùng để sort. Hỗ trợ `name`, `price`. Mặc định sort theo `id`. |
+| `sortOrder` | string | Không | `asc` | Thứ tự sort. Hỗ trợ `asc`, `desc`. |
+
+#### Ví dụ request
+
+```http
+GET /api/products?search=cà&categoryId=1&page=1&pageSize=10&sortBy=price&sortOrder=desc
+```
 
 #### Response 200
 
 ```json
-[
-  {
-    "id": 1,
-    "name": "Cà phê sữa",
-    "price": 25000,
-    "categoryId": 1,
-    "categoryName": "Đồ uống"
-  },
-  {
-    "id": 2,
-    "name": "Bánh mì thịt",
-    "price": 20000,
-    "categoryId": 2,
-    "categoryName": "Đồ ăn"
+{
+  "success": true,
+  "message": "Get products successfully",
+  "data": {
+    "items": [
+      {
+        "id": 3,
+        "name": "Nước cam",
+        "price": 35000,
+        "categoryId": 1,
+        "categoryName": "Đồ uống"
+      },
+      {
+        "id": 1,
+        "name": "Cà phê sữa",
+        "price": 25000,
+        "categoryId": 1,
+        "categoryName": "Đồ uống"
+      }
+    ],
+    "totalItems": 2,
+    "totalPages": 1,
+    "page": 1,
+    "pageSize": 10
   }
-]
+}
 ```
+
+#### Các case Postman list Product cần có
+
+| # | Case | Request mẫu | Kết quả mong đợi |
+| --- | --- | --- | --- |
+| 1 | Lấy danh sách mặc định | `GET /api/products` | Trả `items`, `totalItems`, `totalPages`. |
+| 2 | Search theo tên | `GET /api/products?search=cà` | Chỉ trả product có tên chứa `cà`. |
+| 3 | Filter theo category | `GET /api/products?categoryId=1` | Chỉ trả product thuộc category `1`. |
+| 4 | Pagination trang 1 | `GET /api/products?page=1&pageSize=2` | Trả tối đa 2 item đầu tiên. |
+| 5 | Pagination trang 2 | `GET /api/products?page=2&pageSize=2` | Trả dữ liệu trang 2. |
+| 6 | Sort theo name tăng dần | `GET /api/products?sortBy=name&sortOrder=asc` | Product được sắp xếp theo tên A-Z. |
+| 7 | Sort theo price giảm dần | `GET /api/products?sortBy=price&sortOrder=desc` | Product được sắp xếp theo giá giảm dần. |
+| 8 | Giới hạn pageSize tối đa 100 | `GET /api/products?pageSize=999` | Response có `pageSize` bằng `100`. |
+| 9 | Kết hợp search/filter/pagination/sort | `GET /api/products?search=cà&categoryId=1&page=1&pageSize=5&sortBy=price&sortOrder=desc` | Trả đúng dữ liệu sau khi áp dụng đủ điều kiện. |
 
 ### GET `/api/products/{id}`
 
@@ -331,6 +381,15 @@ Xóa product thành công, không trả body.
 #### Response 404
 
 Không tìm thấy product cần xóa.
+
+## Sản phẩm nộp cuối ngày
+
+- Commit: `AdvancedAPI-Day02`.
+- API list Product có search/filter/pagination/sort.
+- `ProductQueryDto` dùng cho query string của list Product.
+- `PagedResult<T>` trả `items`, `totalItems`, `totalPages`, `page`, `pageSize`.
+- `pageSize` được giới hạn tối đa `100`.
+- Postman collection có ít nhất 8 case list Product.
 
 ## Script thêm dữ liệu mẫu
 
