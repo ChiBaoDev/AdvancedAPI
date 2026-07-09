@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using BasicAPI.Dtos;
 using BasicAPI.Services;
-
+using BasicAPI.Common;
 namespace BasicAPI.Controllers;
 
 [ApiController]
@@ -22,7 +22,12 @@ public class ProductsController : ControllerBase
         if (result == null)
             return NotFound();
 
-            return Ok(result);
+            return Ok(new ApiResponse<ProductResponseDto>()
+        {
+            Success = true,
+            Message = "Get products successfully",
+            Data = result
+        });
     }
     [HttpPost]
     public async Task<IActionResult> Create(ProductCreateDto dto)
@@ -34,7 +39,12 @@ public class ProductsController : ControllerBase
             return CreatedAtAction(
                 nameof(GetById),
                 new { id = result.Id },
-                result);
+                new ApiResponse<ProductResponseDto>()
+                {
+                    Success = true,
+                    Message = "Product created successfully",
+                    Data = result
+                });
         }
         catch (ArgumentException ex)
         {
@@ -46,7 +56,13 @@ public class ProductsController : ControllerBase
     {
         var result = await _service.GetAllAsync();
 
-        return Ok(result);
+        return Ok(new ApiResponse<List<ProductResponseDto>>()
+        {
+            Success = true,
+            Message = "Get products successfully",
+            Data = result
+        });
+
     }
 
     [HttpPut("{id}")]
@@ -59,7 +75,12 @@ public class ProductsController : ControllerBase
             if (result == null)
                 return NotFound();
 
-            return Ok(result);
+            return Ok(new ApiResponse<ProductResponseDto>()
+            {
+                Success = true,
+                Message = "Get products successfully",
+                Data = result
+            });
         }
         catch (ArgumentException ex)
         {
@@ -75,6 +96,11 @@ public class ProductsController : ControllerBase
         if (!result)
             return NotFound();
 
-        return NoContent();
+        return Ok(new ApiResponse<object>
+        {
+            Success = true,
+            Message = "Product deleted successfully",
+            Data = null
+        });
     }
 }
