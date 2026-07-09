@@ -1,0 +1,106 @@
+using BasicAPI.Dtos;
+using BasicAPI.Models;
+using BasicAPI.Repositories;
+
+namespace BasicAPI.Services;
+
+public class ProductService
+{
+    private readonly IProductRepository _repository;
+
+    public ProductService(IProductRepository repository)
+    {
+        _repository = repository;
+    }
+
+    public async Task<List<ProductResponseDto>> GetAllAsync()
+    {
+        var products = await _repository.GetAllAsync();
+
+        return products.Select(MapToResponseDto).ToList();
+    }
+
+    public async Task<ProductResponseDto?> GetByIdAsync(int id)
+    {
+        var product = await _repository.GetByIdAsync(id);
+
+        if (product == null)
+            return null;
+
+        return MapToResponseDto(product);
+    }
+
+    public async Task<ProductResponseDto> CreateAsync(ProductCreateDto dto)
+    {
+        var productName = dto.Name.Trim();
+
+        if (!await _repository.CategoryExistsAsync(dto.CategoryId))
+            throw new ArgumentException("Danh mục không tồn tại.");
+
+        if (await _repository.ExistsByNameAndCategoryAsync(productName, dto.CategoryId))
+            throw new ArgumentException("Sản phẩm đã tồn tại trong danh mục này.");
+
+        var product = new Product
+        {
+            Name = productName,
+            Price = dto.Price,
+            CategoryId = dto.CategoryId
+        };
+
+        await _repository.CreateAsync(product);
+
+        product = await _repository.GetByIdAsync(product.Id) ?? product;
+
+        return MapToResponseDto(product);
+    }
+
+    public async Task<ProductResponseDto?> UpdateAsync(int id, ProductUpdateDto dto)
+    {
+        var product = await _repository.GetByIdAsync(id);
+
+        if (product == null)
+            return null;
+
+        var productName = dto.Name.Trim();
+
+        if (!await _repository.CategoryExistsAsync(dto.CategoryId))
+            throw new ArgumentException("Danh mục không tồn tại.");
+
+        if (await _repository.ExistsByNameAndCategoryExceptIdAsync(productName, dto.CategoryId, id))
+            throw new ArgumentException("Sản phẩm đã tồn tại trong danh mục này.");
+
+        product.Name = productName;
+        product.Price = dto.Price;
+        product.CategoryId = dto.CategoryId;
+
+        await _repository.UpdateAsync(product);
+
+        product = await _repository.GetByIdAsync(product.Id) ?? product;
+
+        return MapToResponseDto(product);
+    }
+
+    public async Task<bool> DeleteAsync(int id)
+    {
+        var product = await _repository.GetByIdAsync(id);
+
+        if (product == null)
+            return false;
+
+        await _repository.DeleteAsync(product);
+
+        return true;
+    }
+
+    private static ProductResponseDto MapToResponseDto(Product product)
+    {
+        return new ProductResponseDto
+        {
+            Id = product.Id,
+            Name = product.Name,
+            Price = product.Price,
+            CategoryId = product.CategoryId,
+            CategoryName = product.Category?.Name ?? string.Empty
+        };
+    }
+}
