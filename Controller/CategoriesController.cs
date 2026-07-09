@@ -1,3 +1,4 @@
+using BasicAPI.Common;
 using BasicAPI.Dtos;
 using BasicAPI.Services;
 using Microsoft.AspNetCore.Mvc;
@@ -20,7 +21,12 @@ public class CategoriesController : ControllerBase
     {
         var result = await _service.GetAllAsync();
 
-        return Ok(result);
+        return Ok(new ApiResponse<List<CategoryResponseDto>>
+        {
+            Success = true,
+            Message = "Get categories successfully",
+            Data = result
+        });
     }
 
     [HttpGet("{id}")]
@@ -29,9 +35,19 @@ public class CategoriesController : ControllerBase
         var result = await _service.GetByIdAsync(id);
 
         if (result == null)
-            return NotFound();
+            return NotFound(new ApiResponse<object>
+            {
+                Success = false,
+                Message = "Category not found",
+                Data = null
+            });
 
-        return Ok(result);
+        return Ok(new ApiResponse<CategoryResponseDto>
+        {
+            Success = true,
+            Message = "Get category successfully",
+            Data = result
+        });
     }
 
     [HttpPost]
@@ -44,11 +60,21 @@ public class CategoriesController : ControllerBase
             return CreatedAtAction(
                 nameof(GetById),
                 new { id = result.Id },
-                result);
+                new ApiResponse<CategoryResponseDto>
+                {
+                    Success = true,
+                    Message = "Category created successfully",
+                    Data = result
+                });
         }
         catch (ArgumentException ex)
         {
-            return BadRequest(ex.Message);
+            return BadRequest(new ApiResponse<object>
+            {
+                Success = false,
+                Message = ex.Message,
+                Data = null
+            });
         }
     }
 
@@ -60,13 +86,28 @@ public class CategoriesController : ControllerBase
             var result = await _service.UpdateAsync(id, dto);
 
             if (result == null)
-                return NotFound();
+                return NotFound(new ApiResponse<object>
+                {
+                    Success = false,
+                    Message = "Category not found",
+                    Data = null
+                });
 
-            return Ok(result);
+            return Ok(new ApiResponse<CategoryResponseDto>
+            {
+                Success = true,
+                Message = "Category updated successfully",
+                Data = result
+            });
         }
         catch (ArgumentException ex)
         {
-            return BadRequest(ex.Message);
+            return BadRequest(new ApiResponse<object>
+            {
+                Success = false,
+                Message = ex.Message,
+                Data = null
+            });
         }
     }
 
@@ -76,8 +117,18 @@ public class CategoriesController : ControllerBase
         var result = await _service.DeleteAsync(id);
 
         if (!result)
-            return NotFound();
+            return NotFound(new ApiResponse<object>
+            {
+                Success = false,
+                Message = "Category not found",
+                Data = null
+            });
 
-        return NoContent();
+        return Ok(new ApiResponse<object>
+        {
+            Success = true,
+            Message = "Category deleted successfully",
+            Data = null
+        });
     }
 }
