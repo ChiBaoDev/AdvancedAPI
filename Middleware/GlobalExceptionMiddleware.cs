@@ -1,6 +1,6 @@
 using System.Text.Json;
 using BasicAPI.Common;
-
+using BasicAPI.Exceptions;
 namespace BasicAPI.Middleware;
 
 public class GlobalExceptionMiddleware
@@ -18,22 +18,34 @@ public class GlobalExceptionMiddleware
         {
             await _next(context);
         }
-        catch (Exception ex)
+        catch (NotFoundException ex)
         {
-            context.Response.ContentType = "application/json";
-
-            context.Response.StatusCode = StatusCodes.Status500InternalServerError;
-
-            var response = new ApiResponse<object>
-            {
-                Success = false,
-                Message = "Internal server error",
-                Data = null
-            };
-
-            var json = JsonSerializer.Serialize(response);
-
-            await context.Response.WriteAsync(json);
+            await HandleException(context, 404, ex.Message);
         }
+        catch (BadRequestException ex)
+        {
+            await HandleException(context, 400, ex.Message);
+        }
+        catch (Exception)
+        {
+            await HandleException(context, 500, "Internal server error");
+        }
+    }
+
+    private static async Task HandleException(HttpContext context, int statusCode, string message)
+    {
+        context.Response.StatusCode = statusCode;
+        context.Response.ContentType = "application/json";
+
+        var response = new ApiResponse<object>
+        {
+            Success = false,
+            Message = message,
+            Data = null
+        };
+
+        var json = JsonSerializer.Serialize(response);
+
+        await context.Response.WriteAsync(json);
     }
 }

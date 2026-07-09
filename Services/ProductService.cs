@@ -1,7 +1,7 @@
 using BasicAPI.Dtos;
 using BasicAPI.Models;
 using BasicAPI.Repositories;
-
+using BasicAPI.Exceptions;
 namespace BasicAPI.Services;
 
 public class ProductService
@@ -20,12 +20,12 @@ public class ProductService
         return products.Select(MapToResponseDto).ToList();
     }
 
-    public async Task<ProductResponseDto?> GetByIdAsync(int id)
+    public async Task<ProductResponseDto> GetByIdAsync(int id)
     {
         var product = await _repository.GetByIdAsync(id);
 
         if (product == null)
-            return null;
+            throw new NotFoundException("Product not found");
 
         return MapToResponseDto(product);
     }
@@ -54,12 +54,12 @@ public class ProductService
         return MapToResponseDto(product);
     }
 
-    public async Task<ProductResponseDto?> UpdateAsync(int id, ProductUpdateDto dto)
+    public async Task<ProductResponseDto> UpdateAsync(int id, ProductUpdateDto dto)
     {
         var product = await _repository.GetByIdAsync(id);
 
-        if (product == null)
-            return null;
+       if (product == null)
+        throw new NotFoundException("Product not found");
 
         var productName = dto.Name.Trim();
 
@@ -85,7 +85,7 @@ public class ProductService
         var product = await _repository.GetByIdAsync(id);
 
         if (product == null)
-            return false;
+        throw new NotFoundException("Product not found");
 
         await _repository.DeleteAsync(product);
 

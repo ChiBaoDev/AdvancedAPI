@@ -2,7 +2,7 @@ using BasicAPI.Data;
 using BasicAPI.Repositories;
 using BasicAPI.Services;
 using Microsoft.EntityFrameworkCore;
-
+using BasicAPI.Middleware;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddOpenApi();

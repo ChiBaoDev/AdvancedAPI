@@ -19,9 +19,6 @@ public class ProductsController : ControllerBase
     {
         var result = await _service.GetByIdAsync(id);
 
-        if (result == null)
-            return NotFound();
-
             return Ok(new ApiResponse<ProductResponseDto>()
         {
             Success = true,
@@ -32,8 +29,6 @@ public class ProductsController : ControllerBase
     [HttpPost]
     public async Task<IActionResult> Create(ProductCreateDto dto)
     {
-        try
-        {
             var result = await _service.CreateAsync(dto);
 
             return CreatedAtAction(
@@ -45,11 +40,6 @@ public class ProductsController : ControllerBase
                     Message = "Product created successfully",
                     Data = result
                 });
-        }
-        catch (ArgumentException ex)
-        {
-            return BadRequest(ex.Message);
-        }
     }
     [HttpGet]
     public async Task<IActionResult> GetAll()
@@ -68,8 +58,7 @@ public class ProductsController : ControllerBase
     [HttpPut("{id}")]
     public async Task<IActionResult> Update(int id, ProductUpdateDto dto)
     {
-        try
-        {
+       
             var result = await _service.UpdateAsync(id, dto);
 
             if (result == null)
@@ -81,20 +70,12 @@ public class ProductsController : ControllerBase
                 Message = "Get products successfully",
                 Data = result
             });
-        }
-        catch (ArgumentException ex)
-        {
-            return BadRequest(ex.Message);
-        }
     }
 
     [HttpDelete("{id}")]
     public async Task<IActionResult> Delete(int id)
     {
         var result = await _service.DeleteAsync(id);
-
-        if (!result)
-            return NotFound();
 
         return Ok(new ApiResponse<object>
         {
