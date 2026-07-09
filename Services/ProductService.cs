@@ -50,11 +50,15 @@ public class ProductService
         if (await _repository.ExistsByNameAndCategoryAsync(productName, dto.CategoryId))
             throw new ArgumentException("Sản phẩm đã tồn tại trong danh mục này.");
 
+        var now = DateTime.UtcNow;
         var product = new Product
         {
             Name = productName,
             Price = dto.Price,
-            CategoryId = dto.CategoryId
+            CategoryId = dto.CategoryId,
+            CreatedAt = now,
+            UpdatedAt = now,
+            IsDeleted = false
         };
 
         await _repository.CreateAsync(product);
@@ -82,6 +86,7 @@ public class ProductService
         product.Name = productName;
         product.Price = dto.Price;
         product.CategoryId = dto.CategoryId;
+        product.UpdatedAt = DateTime.UtcNow;
 
         await _repository.UpdateAsync(product);
 

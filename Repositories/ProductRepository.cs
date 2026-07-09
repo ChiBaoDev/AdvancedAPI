@@ -19,6 +19,7 @@ public class ProductRepository : IProductRepository
         // Khởi tạo IQueryable
         var products = _context.Products
             .Include(x => x.Category)
+            .Where(x => !x.IsDeleted)
             .AsQueryable();
 
         // Search
@@ -79,7 +80,7 @@ public class ProductRepository : IProductRepository
     {
         return await _context.Products
             .Include(x => x.Category)
-            .FirstOrDefaultAsync(x => x.Id == id);
+            .FirstOrDefaultAsync(x => x.Id == id && !x.IsDeleted);
     }
 
     public async Task<Product> CreateAsync(Product product)
@@ -100,24 +101,31 @@ public class ProductRepository : IProductRepository
 
     public async Task DeleteAsync(Product product)
     {
-        _context.Products.Remove(product);
+        product.IsDeleted = true;
+        product.DeletedAt = DateTime.UtcNow;
+        product.UpdatedAt = DateTime.UtcNow;
+
+        _context.Products.Update(product);
 
         await _context.SaveChangesAsync();
     }
 
     public async Task<bool> ExistsAsync(int id)
     {
-        return await _context.Products.AnyAsync(x => x.Id == id);
+        return await _context.Products.AnyAsync(x => x.Id == id && !x.IsDeleted);
     }
 
     public async Task<bool> ExistsByNameAsync(string name)
     {
-        return await _context.Products.AnyAsync(x => x.Name == name);
+        return await _context.Products.AnyAsync(x => x.Name == name && !x.IsDeleted);
     }
 
     public async Task<bool> ExistsByNameAndCategoryAsync(string name, int categoryId)
     {
-        return await _context.Products.AnyAsync(x => x.Name == name && x.CategoryId == categoryId);
+        return await _context.Products.AnyAsync(x =>
+            x.Name == name &&
+            x.CategoryId == categoryId &&
+            !x.IsDeleted);
     }
 
     public async Task<bool> ExistsByNameAndCategoryExceptIdAsync(string name, int categoryId, int productId)
@@ -125,11 +133,12 @@ public class ProductRepository : IProductRepository
         return await _context.Products.AnyAsync(x =>
             x.Id != productId &&
             x.Name == name &&
-            x.CategoryId == categoryId);
+            x.CategoryId == categoryId &&
+            !x.IsDeleted);
     }
 
     public async Task<bool> CategoryExistsAsync(int categoryId)
     {
-        return await _context.Categories.AnyAsync(x => x.Id == categoryId);
+        return await _context.Categories.AnyAsync(x => x.Id == categoryId && !x.IsDeleted);
     }
 }

@@ -15,12 +15,15 @@ public class CategoryRepository : ICategoryRepository
 
     public async Task<List<Category>> GetAllAsync()
     {
-        return await _context.Categories.ToListAsync();
+        return await _context.Categories
+            .Where(x => !x.IsDeleted)
+            .ToListAsync();
     }
 
     public async Task<Category?> GetByIdAsync(int id)
     {
-        return await _context.Categories.FindAsync(id);
+        return await _context.Categories
+            .FirstOrDefaultAsync(x => x.Id == id && !x.IsDeleted);
     }
 
     public async Task<Category> CreateAsync(Category category)
@@ -41,20 +44,25 @@ public class CategoryRepository : ICategoryRepository
 
     public async Task DeleteAsync(Category category)
     {
-        _context.Categories.Remove(category);
+        category.IsDeleted = true;
+        category.DeletedAt = DateTime.UtcNow;
+        category.UpdatedAt = DateTime.UtcNow;
+
+        _context.Categories.Update(category);
 
         await _context.SaveChangesAsync();
     }
 
     public async Task<bool> ExistsByNameAsync(string name)
     {
-        return await _context.Categories.AnyAsync(x => x.Name == name);
+        return await _context.Categories.AnyAsync(x => x.Name == name && !x.IsDeleted);
     }
 
     public async Task<bool> ExistsByNameExceptIdAsync(string name, int categoryId)
     {
         return await _context.Categories.AnyAsync(x =>
             x.Id != categoryId &&
-            x.Name == name);
+            x.Name == name &&
+            !x.IsDeleted);
     }
 }

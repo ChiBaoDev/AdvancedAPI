@@ -37,9 +37,13 @@ public class CategoryService
         if (await _repository.ExistsByNameAsync(categoryName))
             throw new ArgumentException("Tên danh mục đã tồn tại.");
 
+        var now = DateTime.UtcNow;
         var category = new Category
         {
-            Name = categoryName
+            Name = categoryName,
+            CreatedAt = now,
+            UpdatedAt = now,
+            IsDeleted = false
         };
 
         await _repository.CreateAsync(category);
@@ -60,6 +64,7 @@ public class CategoryService
             throw new ArgumentException("Tên danh mục đã tồn tại.");
 
         category.Name = categoryName;
+        category.UpdatedAt = DateTime.UtcNow;
 
         await _repository.UpdateAsync(category);
 
