@@ -47,6 +47,37 @@ public class CategoryService
         return MapToResponseDto(category);
     }
 
+    public async Task<CategoryResponseDto?> UpdateAsync(int id, CategoryCreateDto dto)
+    {
+        var category = await _repository.GetByIdAsync(id);
+
+        if (category == null)
+            return null;
+
+        var categoryName = dto.Name.Trim();
+
+        if (await _repository.ExistsByNameExceptIdAsync(categoryName, id))
+            throw new ArgumentException("Tên danh mục đã tồn tại.");
+
+        category.Name = categoryName;
+
+        await _repository.UpdateAsync(category);
+
+        return MapToResponseDto(category);
+    }
+
+    public async Task<bool> DeleteAsync(int id)
+    {
+        var category = await _repository.GetByIdAsync(id);
+
+        if (category == null)
+            return false;
+
+        await _repository.DeleteAsync(category);
+
+        return true;
+    }
+
     private static CategoryResponseDto MapToResponseDto(Category category)
     {
         return new CategoryResponseDto

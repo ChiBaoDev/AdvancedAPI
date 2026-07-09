@@ -32,8 +32,29 @@ public class CategoryRepository : ICategoryRepository
         return category;
     }
 
+    public async Task UpdateAsync(Category category)
+    {
+        _context.Categories.Update(category);
+
+        await _context.SaveChangesAsync();
+    }
+
+    public async Task DeleteAsync(Category category)
+    {
+        _context.Categories.Remove(category);
+
+        await _context.SaveChangesAsync();
+    }
+
     public async Task<bool> ExistsByNameAsync(string name)
     {
         return await _context.Categories.AnyAsync(x => x.Name == name);
+    }
+
+    public async Task<bool> ExistsByNameExceptIdAsync(string name, int categoryId)
+    {
+        return await _context.Categories.AnyAsync(x =>
+            x.Id != categoryId &&
+            x.Name == name);
     }
 }

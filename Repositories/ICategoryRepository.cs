@@ -10,5 +10,11 @@ public interface ICategoryRepository
 
     Task<Category> CreateAsync(Category category);
 
+    Task UpdateAsync(Category category);
+
+    Task DeleteAsync(Category category);
+
     Task<bool> ExistsByNameAsync(string name);
+
+    Task<bool> ExistsByNameExceptIdAsync(string name, int categoryId);
 }
