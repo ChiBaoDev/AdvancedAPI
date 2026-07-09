@@ -1,5 +1,6 @@
 using BasicAPI.Data;
 using BasicAPI.Models;
+using BasicAPI.Dtos;
 using Microsoft.EntityFrameworkCore;
 
 namespace BasicAPI.Repositories;
@@ -13,11 +14,65 @@ public class ProductRepository : IProductRepository
         _context = context;
     }
 
-    public async Task<List<Product>> GetAllAsync()
+   public async Task<PagedResult<Product>> GetAllAsync(ProductQueryDto query)
     {
-        return await _context.Products
+        // Khởi tạo IQueryable
+        var products = _context.Products
             .Include(x => x.Category)
+            .AsQueryable();
+
+        // Search
+        if (!string.IsNullOrWhiteSpace(query.Search))
+        {
+            products = products.Where(x =>
+                x.Name.Contains(query.Search));
+        }
+
+        // Filter Category
+        if (query.CategoryId.HasValue)
+        {
+            products = products.Where(x =>
+                x.CategoryId == query.CategoryId.Value);
+        }
+
+        // Sort
+        switch (query.SortBy?.ToLower())
+        {
+            case "name":
+                products = query.SortOrder.ToLower() == "desc"
+                    ? products.OrderByDescending(x => x.Name)
+                    : products.OrderBy(x => x.Name);
+                break;
+
+            case "price":
+                products = query.SortOrder.ToLower() == "desc"
+                    ? products.OrderByDescending(x => x.Price)
+                    : products.OrderBy(x => x.Price);
+                break;
+
+            default:
+                products = products.OrderBy(x => x.Id);
+                break;
+        }
+
+        // Tổng số bản ghi sau khi search/filter
+        var totalItems = await products.CountAsync();
+
+        // Lấy dữ liệu theo trang
+        var items = await products
+            .Skip((query.Page - 1) * query.PageSize)
+            .Take(query.PageSize)
             .ToListAsync();
+
+        // Trả kết quả
+        return new PagedResult<Product>
+        {
+            Items = items,
+            TotalItems = totalItems,
+            TotalPages = (int)Math.Ceiling(totalItems / (double)query.PageSize),
+            Page = query.Page,
+            PageSize = query.PageSize
+        };
     }
 
     public async Task<Product?> GetByIdAsync(int id)

@@ -42,19 +42,17 @@ public class ProductsController : ControllerBase
                 });
     }
     [HttpGet]
-    public async Task<IActionResult> GetAll()
+    public async Task<IActionResult> GetAll( [FromQuery] ProductQueryDto query)
     {
-        var result = await _service.GetAllAsync();
+        var result = await _service.GetAllAsync(query);
 
-        return Ok(new ApiResponse<List<ProductResponseDto>>()
+        return Ok(new ApiResponse<PagedResult<ProductResponseDto>>()
         {
             Success = true,
             Message = "Get products successfully",
             Data = result
         });
-
     }
-
     [HttpPut("{id}")]
     public async Task<IActionResult> Update(int id, ProductUpdateDto dto)
     {

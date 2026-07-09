@@ -1,10 +1,10 @@
 using BasicAPI.Models;
-
+using BasicAPI.Dtos;
 namespace BasicAPI.Repositories;
 
 public interface IProductRepository
 {
-    Task<List<Product>> GetAllAsync();
+    Task<PagedResult<Product>> GetAllAsync(ProductQueryDto query);
 
     Task<Product?> GetByIdAsync(int id);
 

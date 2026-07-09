@@ -2,6 +2,7 @@ using BasicAPI.Dtos;
 using BasicAPI.Models;
 using BasicAPI.Repositories;
 using BasicAPI.Exceptions;
+using BasicAPI.Common;
 namespace BasicAPI.Services;
 
 public class ProductService
@@ -13,13 +14,22 @@ public class ProductService
         _repository = repository;
     }
 
-    public async Task<List<ProductResponseDto>> GetAllAsync()
+   public async Task<PagedResult<ProductResponseDto>> GetAllAsync(ProductQueryDto query)
     {
-        var products = await _repository.GetAllAsync();
+        query.Page = Math.Max(query.Page, 1);
+        query.PageSize = Math.Min(Math.Max(query.PageSize, 1), 100);
 
-        return products.Select(MapToResponseDto).ToList();
+        var result = await _repository.GetAllAsync(query);
+
+        return new PagedResult<ProductResponseDto>
+        {
+            Items = result.Items.Select(MapToResponseDto).ToList(),
+            TotalItems = result.TotalItems,
+            TotalPages = result.TotalPages,
+            Page = result.Page,
+            PageSize = result.PageSize
+        };
     }
-
     public async Task<ProductResponseDto> GetByIdAsync(int id)
     {
         var product = await _repository.GetByIdAsync(id);
