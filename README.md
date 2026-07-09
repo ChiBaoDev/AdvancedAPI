@@ -1,18 +1,18 @@
 # BasicAPI
 
-BasicAPI là project ASP.NET Core Web API dùng để quản lý sản phẩm và danh mục sản phẩm.
+BasicAPI là project ASP.NET Core Web API quản lý Product và Category.
 
-## AdvancedAPI - Day 03
+## AdvancedAPI - Day 04
 
-Day 03 tập trung hoàn thiện quan hệ Product - Category và CRUD cho Category API.
+Day 04 tập trung vào audit, soft delete, restore product và log request/response khi gọi API.
 
-## Mục tiêu
+## Nội dung chính
 
-- Category API chạy đủ CRUD: `GET`, `POST`, `PUT`, `DELETE`.
-- Product response trả thêm `categoryName`.
-- Product khi lấy danh sách hoặc chi tiết có include thông tin Category.
-- Validate không tạo hoặc cập nhật category trùng tên.
-- Validate product phải thuộc category tồn tại.
+- Product và Category có audit fields: `CreatedAt`, `UpdatedAt`, `DeletedAt`, `IsDeleted`.
+- Delete Product/Category chuyển sang soft delete, không xóa hẳn khỏi database.
+- API list/detail chỉ trả dữ liệu chưa bị xóa.
+- Thêm endpoint restore product đã xóa.
+- Có log console khi gọi API.
 
 ## Công nghệ
 
@@ -21,7 +21,6 @@ Day 03 tập trung hoàn thiện quan hệ Product - Category và CRUD cho Categ
 - Entity Framework Core
 - PostgreSQL
 - Swagger / OpenAPI
-- Postman
 
 ## Base URL
 
@@ -35,101 +34,65 @@ Swagger:
 https://localhost:{port}/swagger
 ```
 
-## API Categories
-
-### GET `/api/categories`
-
-Lấy danh sách category.
-
-### GET `/api/categories/{id}`
-
-Lấy chi tiết category theo id.
-
-### POST `/api/categories`
-
-Tạo category mới.
-
-Request body:
-
-```json
-{
-  "name": "Đồ uống"
-}
-```
-
-### PUT `/api/categories/{id}`
-
-Cập nhật category.
-
-Request body:
-
-```json
-{
-  "name": "Đồ ăn"
-}
-```
-
-### DELETE `/api/categories/{id}`
-
-Xóa category theo id.
-
 ## API Products
 
 ### GET `/api/products`
 
-Lấy danh sách product, có hỗ trợ search, filter, pagination và sort.
-
-Query mẫu:
-
-```http
-GET /api/products?search=cà&categoryId=1&page=1&pageSize=10&sortBy=price&sortOrder=desc
-```
-
-Response product có `categoryName`:
-
-```json
-{
-  "id": 1,
-  "name": "Cà phê sữa",
-  "price": 25000,
-  "categoryId": 1,
-  "categoryName": "Đồ uống"
-}
-```
+Lấy danh sách product chưa bị xóa. Có hỗ trợ search, filter, pagination, sort.
 
 ### GET `/api/products/{id}`
 
-Lấy chi tiết product theo id, có trả `categoryName`.
+Lấy chi tiết product chưa bị xóa.
 
 ### POST `/api/products`
 
-Tạo product mới.
-
-```json
-{
-  "name": "Cà phê sữa",
-  "price": 25000,
-  "categoryId": 1
-}
-```
+Tạo product mới và tự set `CreatedAt`, `UpdatedAt`.
 
 ### PUT `/api/products/{id}`
 
-Cập nhật product.
+Cập nhật product và tự set `UpdatedAt`.
 
 ### DELETE `/api/products/{id}`
 
-Xóa product theo id.
+Soft delete product: set `IsDeleted = true`, `DeletedAt`, `UpdatedAt`.
 
-## Ghi chú
+### PATCH `/api/products/{id}/restore`
 
-- `categoryId` của product phải tồn tại.
-- Không tạo 2 product cùng `name` trong cùng một category.
-- Không tạo 2 category cùng tên.
-- `pageSize` được giới hạn tối đa `100`.
+Khôi phục product đã xóa: set `IsDeleted = false`, `DeletedAt = null`, cập nhật `UpdatedAt`.
+
+## API Categories
+
+### GET `/api/categories`
+
+Lấy danh sách category chưa bị xóa.
+
+### GET `/api/categories/{id}`
+
+Lấy chi tiết category chưa bị xóa.
+
+### POST `/api/categories`
+
+Tạo category mới và tự set audit.
+
+### PUT `/api/categories/{id}`
+
+Cập nhật category và tự set `UpdatedAt`.
+
+### DELETE `/api/categories/{id}`
+
+Soft delete category.
+
+## Log Console
+
+Khi gọi API sẽ có log trong console:
+
+```text
+[API Request] GET /api/products
+[API Response] GET /api/products - StatusCode: 200
+```
 
 ## Commit
 
 ```text
-AdvancedAPI-Day03
+AdvancedAPI-Day04
 ```

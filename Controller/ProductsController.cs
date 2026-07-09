@@ -82,4 +82,17 @@ public class ProductsController : ControllerBase
             Data = null
         });
     }
+
+    [HttpPatch("{id}/restore")]
+    public async Task<IActionResult> Restore(int id)
+    {
+        var result = await _service.RestoreAsync(id);
+
+        return Ok(new ApiResponse<ProductResponseDto>
+        {
+            Success = true,
+            Message = "Product restored successfully",
+            Data = result
+        });
+    }
 }

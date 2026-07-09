@@ -107,6 +107,26 @@ public class ProductService
         return true;
     }
 
+    public async Task<ProductResponseDto> RestoreAsync(int id)
+    {
+        var product = await _repository.GetDeletedByIdAsync(id);
+
+        if (product == null)
+            throw new NotFoundException("Deleted product not found");
+
+        if (!await _repository.CategoryExistsAsync(product.CategoryId))
+            throw new ArgumentException("Danh mục của sản phẩm không tồn tại hoặc đã bị xóa.");
+
+        if (await _repository.ExistsByNameAndCategoryExceptIdAsync(product.Name, product.CategoryId, id))
+            throw new ArgumentException("Không thể khôi phục vì đã có sản phẩm cùng tên trong danh mục này.");
+
+        await _repository.RestoreAsync(product);
+
+        product = await _repository.GetByIdAsync(product.Id) ?? product;
+
+        return MapToResponseDto(product);
+    }
+
     private static ProductResponseDto MapToResponseDto(Product product)
     {
         return new ProductResponseDto

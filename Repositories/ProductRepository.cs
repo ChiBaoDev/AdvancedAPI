@@ -83,6 +83,13 @@ public class ProductRepository : IProductRepository
             .FirstOrDefaultAsync(x => x.Id == id && !x.IsDeleted);
     }
 
+    public async Task<Product?> GetDeletedByIdAsync(int id)
+    {
+        return await _context.Products
+            .Include(x => x.Category)
+            .FirstOrDefaultAsync(x => x.Id == id && x.IsDeleted);
+    }
+
     public async Task<Product> CreateAsync(Product product)
     {
         _context.Products.Add(product);
@@ -103,6 +110,17 @@ public class ProductRepository : IProductRepository
     {
         product.IsDeleted = true;
         product.DeletedAt = DateTime.UtcNow;
+        product.UpdatedAt = DateTime.UtcNow;
+
+        _context.Products.Update(product);
+
+        await _context.SaveChangesAsync();
+    }
+
+    public async Task RestoreAsync(Product product)
+    {
+        product.IsDeleted = false;
+        product.DeletedAt = null;
         product.UpdatedAt = DateTime.UtcNow;
 
         _context.Products.Update(product);

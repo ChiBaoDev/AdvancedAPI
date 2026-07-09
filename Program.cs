@@ -40,6 +40,16 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+app.Use(async (context, next) =>
+{
+    Console.WriteLine($"[API Request] {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss} UTC - {context.Request.Method} {context.Request.Path}");
+
+    await next();
+
+    Console.WriteLine($"[API Response] {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss} UTC - {context.Request.Method} {context.Request.Path} - StatusCode: {context.Response.StatusCode}");
+});
+
 app.UseMiddleware<GlobalExceptionMiddleware>();
 app.MapControllers();
 app.Run();

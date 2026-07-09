@@ -8,11 +8,15 @@ public interface IProductRepository
 
     Task<Product?> GetByIdAsync(int id);
 
+    Task<Product?> GetDeletedByIdAsync(int id);
+
     Task<Product> CreateAsync(Product product);
 
     Task UpdateAsync(Product product);
 
     Task DeleteAsync(Product product);
+
+    Task RestoreAsync(Product product);
 
     Task<bool> ExistsAsync(int id);
 
